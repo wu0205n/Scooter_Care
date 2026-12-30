@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>機車保養</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0d0f12;
+            --surface: #15181e;
+            --surface-2: #1c2028;
+            --border: #252a34;
+            --border-strong: #323946;
+            --text: #f1f5f9;
+            --muted: #8b95a5;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --green: #34d399;
+            --green-bg: rgba(52, 211, 153, 0.14);
+            --red: #f87171;
+            --red-bg: rgba(248, 113, 113, 0.14);
+            --amber: #fbbf24;
+            --amber-bg: rgba(251, 191, 36, 0.14);
+            --radius: 10px;
+            --radius-sm: 7px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 20px 16px 40px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 18px;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .back-btn:hover {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 10px;
+            height: 36px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .icon-btn:hover {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+        .icon-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .auth-panel {
+            border-color: var(--border-strong);
+        }
+
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="password"],
+        select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 16px;
+            transition: border-color 0.15s;
+        }
+
+        input::placeholder { color: #5b6472; }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .auth-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #09101a;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--muted);
+        }
+        .btn-ghost:hover:not(:disabled) {
+            border-color: var(--border-strong);
+            color: var(--text);
+            background: var(--surface-2);
+        }
+
+        .btn-sm {
+            height: 36px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+
+        .auth-actions .btn-primary { flex: 1; }
+
+        /* Odometer Banner */
+        .odo-card {
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+
+        .odo-view {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .odo-trigger {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 4px 8px 4px 0;
+            border: none;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            text-align: left;
+            border-radius: var(--radius-sm);
+            transition: opacity 0.15s;
+        }
+        .odo-trigger:hover { opacity: 0.85; }
+
+        .odo-label {
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .odo-val {
+            font-size: 28px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            line-height: 1.15;
+        }
+
+        .odo-unit {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .odo-edit {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .odo-edit.open { display: flex; }
+
+        .odo-edit input {
+            flex: 1;
+            min-width: 0;
+            height: 40px;
+        }
+
+        .odo-edit .btn {
+            height: 40px;
+            padding: 0 14px;
+            font-size: 14px;
+        }
+
+        /* 8 Maintenance Part Cards */
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .part-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            transition: border-color 0.15s;
+        }
+        .part-card.warn { border-color: rgba(251, 191, 36, 0.35); }
+        .part-card.over { border-color: rgba(248, 113, 113, 0.45); }
+
+        .part-name {
+            font-size: 13px;
+            color: var(--text);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .part-status {
+            font-size: 17px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-top: 4px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .part-status.ok { color: var(--green); }
+        .part-status.warn { color: var(--amber); }
+        .part-status.over { color: var(--red); }
+
+        .bar {
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: var(--muted);
+            transition: width 0.25s ease, background-color 0.2s;
+        }
+        .bar-fill.ok { background: var(--green); }
+        .bar-fill.warn { background: var(--amber); }
+        .bar-fill.over { background: var(--red); }
+
+        .part-sub {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        /* Quick Add Form */
+        .rec-form {
+            display: grid;
+            grid-template-columns: 142px 124px 200px 1fr auto;
+            gap: 10px;
+        }
+
+        .custom-wrap {
+            display: none;
+            margin-top: 10px;
+        }
+        .custom-wrap.open { display: block; }
+
+        @media (min-width: 821px) {
+            .rec-form select,
+            .rec-form input[type="date"] {
+                font-size: 14px;
+                padding: 0 10px;
+            }
+        }
+
+        /* Record List */
+        .list-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .list-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .list-toolbar select {
+            height: 36px;
+            width: auto;
+            max-width: 240px;
+            font-size: 14px;
+            padding: 0 10px;
+        }
+
+        .count-badge {
+            font-size: 13px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .list-head {
+            display: grid;
+            grid-template-columns: 106px 176px 112px 1fr 40px;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.015);
+        }
+        .list-head .col-km { text-align: right; }
+        .list-head .col-note { padding-left: 14px; }
+
+        .rec-row {
+            display: grid;
+            grid-template-columns: 106px 176px 112px 1fr 40px;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.12s;
+        }
+        .rec-row:last-child { border-bottom: none; }
+        .rec-row:hover { background: var(--surface-2); }
+
+        .rec-date {
+            font-size: 13px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .rec-item {
+            display: inline-flex;
+            width: fit-content;
+            max-width: 100%;
+            padding: 2px 8px;
+            border-radius: 5px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rec-km {
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .rec-note {
+            padding-left: 14px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .del-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--muted);
+            font-size: 19px;
+            line-height: 1;
+            cursor: pointer;
+            justify-self: end;
+            transition: background 0.15s, color 0.15s;
+        }
+        .del-btn:hover:not(:disabled) {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px 12px;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(16px);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: #232834;
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Mobile-only sub-containers hidden as display:contents on desktop */
+        @media (min-width: 641px) {
+            .rec-left-mobile,
+            .rec-right-mobile,
+            .rec-stats-mobile { display: contents; }
+            .rec-date-mobile,
+            .rec-km-mobile,
+            .rec-note-mobile { display: none; }
+        }
+
+        @media (max-width: 820px) {
+            .parts-grid { grid-template-columns: repeat(2, 1fr); }
+            .rec-form {
+                grid-template-columns: repeat(12, 1fr);
+            }
+            #recDate { grid-column: span 6; }
+            #recMileage { grid-column: span 6; }
+            #recItem { grid-column: span 12; }
+            #recNote { grid-column: span 12; }
+            .rec-form .btn { grid-column: span 12; width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px 12px 32px; }
+            .status-text { max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
+            .auth-grid { grid-template-columns: 1fr; }
+            .odo-val { font-size: 24px; }
+            .parts-grid { gap: 8px; }
+            .part-card { padding: 10px 11px; }
+            .part-status { font-size: 15px; }
+            .list-toolbar { padding: 10px 12px; }
+            .list-toolbar select { flex: 1; max-width: none; }
+            .list-head { display: none; }
+
+            .rec-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 12px 14px;
+            }
+            .rec-date, .rec-km, .rec-note { display: none; }
+            .rec-left-mobile {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            .rec-left-mobile .rec-item {
+                padding: 0;
+                border: none;
+                background: transparent;
+                font-size: 15px;
+                font-weight: 500;
+            }
+            .rec-note-mobile {
+                font-size: 12px;
+                color: var(--muted);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .rec-right-mobile {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            .rec-stats-mobile {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 2px;
+                font-variant-numeric: tabular-nums;
+            }
+            .rec-km-mobile {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--accent);
+                white-space: nowrap;
+            }
+            .rec-date-mobile {
+                font-size: 12px;
+                color: var(--muted);
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <a class="back-btn" href="https://wu0205n.github.io/Portal/" title="返回網站捷徑" aria-label="返回網站捷徑">←</a>
+                <h1>機車保養</h1>
+            </div>
+            <div class="top-actions">
+                <div class="status" id="statusBadge" aria-live="polite">
+                    <span class="dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">待連線</span>
+                </div>
+                <button class="icon-btn" id="refreshBtn" onclick="fetchData()" title="重新整理" aria-label="重新整理">
+                    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+                <button class="icon-btn" onclick="toggleAuthPanel()" title="設定" aria-label="設定">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <section id="authPanel" class="card auth-panel" style="display: none;">
+            <div class="auth-grid">
+                <div class="field">
+                    <label for="ghOwner">帳號</label>
+                    <input type="text" id="ghOwner" value="wu0205n" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="ghRepo">資料庫</label>
+                    <input type="text" id="ghRepo" value="My_Private_DB">
+                </div>
+                <div class="field">
+                    <label for="ghToken">Token</label>
+                    <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="current-password">
+                </div>
+            </div>
+            <div class="auth-actions">
+                <button class="btn btn-primary" onclick="saveAuthAndLoad()">連線</button>
+                <button class="btn btn-ghost" onclick="clearAuth()">登出</button>
+            </div>
+        </section>
+
+        <main id="mainWorkspace" style="display: none;">
+            <section class="card odo-card">
+                <div id="odoView" class="odo-view">
+                    <button type="button" class="odo-trigger" onclick="openOdoEdit()" title="點擊更新總里程">
+                        <span class="odo-label">總里程</span>
+                        <span id="odoDisplay" class="odo-val">0</span>
+                        <span class="odo-unit">km</span>
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="openOdoEdit()">更新</button>
+                </div>
+                <div id="odoEdit" class="odo-edit">
+                    <input type="number" id="odoInput" min="0" step="1" inputmode="numeric" placeholder="目前總里程 km" aria-label="目前總里程">
+                    <button type="button" class="btn btn-primary" id="saveOdoBtn" onclick="saveOdo()">儲存</button>
+                    <button type="button" class="btn btn-ghost" onclick="closeOdoEdit()">取消</button>
+                </div>
+            </section>
+
+            <section id="partsGrid" class="parts-grid"></section>
+
+            <section class="card">
+                <div class="rec-form">
+                    <input type="date" id="recDate" aria-label="日期">
+                    <input type="number" id="recMileage" min="0" step="1" inputmode="numeric" placeholder="里程 km" aria-label="里程">
+                    <select id="recItem" onchange="handleItemChange()" aria-label="項目"></select>
+                    <input type="text" id="recNote" placeholder="備註（選填）" aria-label="備註">
+                    <button class="btn btn-primary" id="addBtn" onclick="addRecord()">新增</button>
+                </div>
+                <div id="customWrap" class="custom-wrap">
+                    <input type="text" id="recCustomItem" placeholder="輸入自訂保養項目" aria-label="自訂保養項目">
+                </div>
+            </section>
+
+            <section class="card list-card">
+                <div class="list-toolbar">
+                    <select id="filterItem" onchange="renderRecords()" aria-label="篩選項目">
+                        <option value="ALL">全部項目</option>
+                    </select>
+                    <span id="recordCount" class="count-badge">0 筆</span>
+                </div>
+                <div class="list-head">
+                    <span>日期</span>
+                    <span>項目</span>
+                    <span class="col-km">里程</span>
+                    <span class="col-note">備註</span>
+                    <span></span>
+                </div>
+                <div id="recordList">
+                    <div class="empty">無資料</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const FILE_PATH = 'scooter.json';
+        const CUSTOM_VALUE = '__CUSTOM__';
+        const PARTS = [
+            { name: '機油', interval: 1000 },
+            { name: '齒輪油', interval: 2000 },
+            { name: '空濾', interval: 5000 },
+            { name: '傳動檢查', interval: 5000 },
+            { name: '火星塞', interval: 10000 },
+            { name: '煞車油（左／後煞）', interval: 10000 },
+            { name: '煞車油（右／前煞）', interval: 10000 },
+            { name: '前後輪胎', interval: 10000 }
+        ];
+
+        let appData = {
+            currentMileage: 0,
+            records: []
+        };
+        let currentFileSha = null;
+        let isBusy = false;
+        let toastTimer = null;
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binString = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binString += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binString);
+        }
+
+        function base64ToUtf8(base64) {
+            const binString = atob(base64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(binString.length);
+            for (let i = 0; i < binString.length; i++) {
+                bytes[i] = binString.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function formatNum(num) {
+            return (Number(num) || 0).toLocaleString('zh-TW');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        function setStatus(text, tone = 'muted') {
+            const colors = {
+                muted: 'var(--muted)',
+                ok: 'var(--green)',
+                sync: 'var(--accent)',
+                warn: 'var(--amber)',
+                err: 'var(--red)'
+            };
+            document.getElementById('statusText').textContent = text;
+            document.getElementById('statusDot').style.background = colors[tone] || colors.muted;
+        }
+
+        function setBusy(flag) {
+            isBusy = flag;
+            ['addBtn', 'refreshBtn', 'saveOdoBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = flag;
+            });
+        }
+
+        function toggleAuthPanel() {
+            const panel = document.getElementById('authPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function getConfig() {
+            return {
+                owner: localStorage.getItem('gh_owner') || 'wu0205n',
+                repo: localStorage.getItem('gh_repo') || 'My_Private_DB',
+                token: localStorage.getItem('gh_token') || ''
+            };
+        }
+
+        function saveAuthAndLoad() {
+            const owner = document.getElementById('ghOwner').value.trim();
+            const repo = document.getElementById('ghRepo').value.trim();
+            const token = document.getElementById('ghToken').value.trim();
+
+            if (!owner || !repo || !token) {
+                showToast('請填寫完整');
+                return;
+            }
+
+            localStorage.setItem('gh_owner', owner);
+            localStorage.setItem('gh_repo', repo);
+            localStorage.setItem('gh_token', token);
+
+            document.getElementById('authPanel').style.display = 'none';
+            fetchData();
+        }
+
+        function clearAuth() {
+            if (!confirm('確定登出？')) return;
+            localStorage.removeItem('gh_token');
+            document.getElementById('ghToken').value = '';
+            appData = { currentMileage: 0, records: [] };
+            currentFileSha = null;
+            document.getElementById('mainWorkspace').style.display = 'none';
+            document.getElementById('authPanel').style.display = 'block';
+            setStatus('已登出', 'warn');
+        }
+
+        function initForm() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            document.getElementById('recDate').value = `${yyyy}-${mm}-${dd}`;
+
+            const itemSel = document.getElementById('recItem');
+            itemSel.innerHTML = '';
+            PARTS.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.name;
+                opt.textContent = p.name;
+                itemSel.appendChild(opt);
+            });
+            const customOpt = document.createElement('option');
+            customOpt.value = CUSTOM_VALUE;
+            customOpt.textContent = '自訂項目…';
+            itemSel.appendChild(customOpt);
+        }
+
+        function handleItemChange() {
+            const isCustom = document.getElementById('recItem').value === CUSTOM_VALUE;
+            const wrap = document.getElementById('customWrap');
+            wrap.classList.toggle('open', isCustom);
+            if (isCustom) {
+                document.getElementById('recCustomItem').focus();
+            }
+        }
+
+        function openOdoEdit() {
+            document.getElementById('odoView').style.display = 'none';
+            const edit = document.getElementById('odoEdit');
+            edit.classList.add('open');
+            const input = document.getElementById('odoInput');
+            input.value = appData.currentMileage || '';
+            input.focus();
+            input.select();
+        }
+
+        function closeOdoEdit() {
+            document.getElementById('odoEdit').classList.remove('open');
+            document.getElementById('odoView').style.display = 'flex';
+        }
+
+        async function saveOdo() {
+            if (isBusy) return;
+            const raw = document.getElementById('odoInput').value.trim();
+            const val = Number(raw);
+            if (raw === '' || isNaN(val) || val < 0) {
+                showToast('請輸入有效里程');
+                return;
+            }
+            const updated = { ...appData, currentMileage: Math.round(val) };
+            const ok = await pushData(updated, `Update odometer: ${updated.currentMileage} km`);
+            if (ok) closeOdoEdit();
+        }
+
+        async function fetchData() {
+            if (isBusy) return;
+            const cfg = getConfig();
+            const workspace = document.getElementById('mainWorkspace');
+
+            if (!cfg.token) {
+                workspace.style.display = 'none';
+                document.getElementById('authPanel').style.display = 'block';
+                setStatus('未連線', 'warn');
+                return;
+            }
+
+            setBusy(true);
+            setStatus('同步中', 'sync');
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
+
+            try {
+                const res = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+
+                if (res.status === 404) {
+                    appData = { currentMileage: 0, records: [] };
+                    currentFileSha = null;
+                    workspace.style.display = 'block';
+                    syncUI();
+                    setStatus('已連線', 'ok');
+                    return;
+                }
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                currentFileSha = data.sha;
+                const decodedStr = base64ToUtf8(data.content);
+                const parsed = JSON.parse(decodedStr);
+                appData = {
+                    currentMileage: Number(parsed.currentMileage) || 0,
+                    records: Array.isArray(parsed.records) ? parsed.records : []
+                };
+                workspace.style.display = 'block';
+                syncUI();
+                setStatus('已同步', 'ok');
+            } catch (err) {
+                console.error(err);
+                workspace.style.display = 'none';
+                document.getElementById('authPanel').style.display = 'block';
+                setStatus('失敗', 'err');
+                showToast(`連線失敗：${err.message}`);
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function pushData(newData, actionMsg) {
+            if (isBusy) return false;
+            const cfg = getConfig();
+            if (!cfg.token) {
+                showToast('請先連線');
+                return false;
+            }
+
+            setBusy(true);
+            setStatus('儲存中', 'warn');
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}`;
+            const jsonStr = JSON.stringify(newData, null, 2);
+            const base64Content = utf8ToBase64(jsonStr);
+
+            const bodyPayload = {
+                message: actionMsg || 'Update scooter.json',
+                content: base64Content
+            };
+            if (currentFileSha) {
+                bodyPayload.sha = currentFileSha;
+            }
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bodyPayload)
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const result = await res.json();
+                currentFileSha = result.content.sha;
+                appData = newData;
+                syncUI();
+                setStatus('已同步', 'ok');
+                return true;
+            } catch (err) {
+                console.error(err);
+                setStatus('失敗', 'err');
+                showToast(`儲存失敗：${err.message}`);
+                return false;
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        function syncFilterOptions() {
+            const select = document.getElementById('filterItem');
+            const currentVal = select.value;
+            const known = new Set(PARTS.map(p => p.name));
+            const extras = [];
+
+            appData.records.forEach(r => {
+                if (r.item && !known.has(r.item)) {
+                    known.add(r.item);
+                    extras.push(r.item);
+                }
+            });
+
+            select.innerHTML = '';
+            const allOpt = document.createElement('option');
+            allOpt.value = 'ALL';
+            allOpt.textContent = '全部項目';
+            select.appendChild(allOpt);
+
+            [...PARTS.map(p => p.name), ...extras].forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                select.appendChild(opt);
+            });
+
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function syncUI() {
+            document.getElementById('odoDisplay').textContent = formatNum(appData.currentMileage);
+            syncFilterOptions();
+            renderParts();
+            renderRecords();
+        }
+
+        function getLatestRecord(partName) {
+            let best = null;
+            appData.records.forEach(r => {
+                if (r.item !== partName) return;
+                if (!best) {
+                    best = r;
+                    return;
+                }
+                const kmDiff = (Number(r.mileage) || 0) - (Number(best.mileage) || 0);
+                if (kmDiff > 0) {
+                    best = r;
+                } else if (kmDiff === 0) {
+                    const dateCmp = (r.date || '').localeCompare(best.date || '');
+                    if (dateCmp > 0 || (dateCmp === 0 && (Number(r.id) || 0) > (Number(best.id) || 0))) {
+                        best = r;
+                    }
+                }
+            });
+            return best;
+        }
+
+        function renderParts() {
+            const grid = document.getElementById('partsGrid');
+            grid.innerHTML = '';
+            const curKm = Number(appData.currentMileage) || 0;
+
+            PARTS.forEach(part => {
+                const latest = getLatestRecord(part.name);
+                const card = document.createElement('div');
+                card.className = 'part-card';
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'part-name';
+                nameEl.textContent = part.name;
+
+                const statusEl = document.createElement('div');
+                statusEl.className = 'part-status';
+
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                const fill = document.createElement('div');
+                fill.className = 'bar-fill';
+                bar.appendChild(fill);
+
+                const sub = document.createElement('div');
+                sub.className = 'part-sub';
+                const subLeft = document.createElement('span');
+                const subRight = document.createElement('span');
+                subRight.textContent = `${formatNum(part.interval)} km`;
+
+                if (!latest) {
+                    statusEl.textContent = '未保養';
+                    fill.style.width = '0%';
+                    subLeft.textContent = '尚無紀錄';
+                } else {
+                    const lastKm = Number(latest.mileage) || 0;
+                    const used = Math.max(0, curKm - lastKm);
+                    const remaining = part.interval - used;
+                    const pct = Math.min(100, Math.max(0, Math.round((used / part.interval) * 100)));
+
+                    let tone = 'ok';
+                    if (remaining <= 0) {
+                        tone = 'over';
+                        statusEl.textContent = remaining === 0 ? '已到期' : `超標 ${formatNum(Math.abs(remaining))} km`;
+                    } else if (pct >= 80) {
+                        tone = 'warn';
+                        statusEl.textContent = `剩 ${formatNum(remaining)} km`;
+                    } else {
+                        statusEl.textContent = `剩 ${formatNum(remaining)} km`;
+                    }
+
+                    if (tone === 'warn' || tone === 'over') card.classList.add(tone);
+                    statusEl.classList.add(tone);
+                    fill.classList.add(tone);
+                    fill.style.width = `${pct}%`;
+                    subLeft.textContent = `上次 ${formatNum(lastKm)}`;
+                }
+
+                sub.appendChild(subLeft);
+                sub.appendChild(subRight);
+
+                card.appendChild(nameEl);
+                card.appendChild(statusEl);
+                card.appendChild(bar);
+                card.appendChild(sub);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderRecords() {
+            const filter = document.getElementById('filterItem').value;
+            const listEl = document.getElementById('recordList');
+
+            const list = appData.records
+                .map((r, idx) => ({ ...r, idx }))
+                .filter(r => filter === 'ALL' || r.item === filter)
+                .sort((a, b) => {
+                    const dateCmp = (b.date || '').localeCompare(a.date || '');
+                    if (dateCmp !== 0) return dateCmp;
+                    const kmCmp = (Number(b.mileage) || 0) - (Number(a.mileage) || 0);
+                    if (kmCmp !== 0) return kmCmp;
+                    return (Number(b.id) || 0) - (Number(a.id) || 0);
+                });
+
+            document.getElementById('recordCount').textContent = `${list.length} 筆`;
+            listEl.innerHTML = '';
+
+            if (list.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty';
+                empty.textContent = '無資料';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            list.forEach(r => {
+                const row = document.createElement('div');
+                row.className = 'rec-row';
+
+                const dateEl = document.createElement('span');
+                dateEl.className = 'rec-date';
+                dateEl.textContent = r.date || '';
+
+                const leftMobile = document.createElement('div');
+                leftMobile.className = 'rec-left-mobile';
+
+                const itemEl = document.createElement('span');
+                itemEl.className = 'rec-item';
+                itemEl.textContent = r.item || '';
+                leftMobile.appendChild(itemEl);
+
+                if (r.note) {
+                    const noteMobile = document.createElement('span');
+                    noteMobile.className = 'rec-note-mobile';
+                    noteMobile.textContent = r.note;
+                    leftMobile.appendChild(noteMobile);
+                }
+
+                const kmEl = document.createElement('span');
+                kmEl.className = 'rec-km';
+                kmEl.textContent = `${formatNum(r.mileage)} km`;
+
+                const noteEl = document.createElement('span');
+                noteEl.className = 'rec-note';
+                noteEl.textContent = r.note || '—';
+
+                const rightMobile = document.createElement('div');
+                rightMobile.className = 'rec-right-mobile';
+
+                const statsMobile = document.createElement('div');
+                statsMobile.className = 'rec-stats-mobile';
+
+                const kmMobile = document.createElement('span');
+                kmMobile.className = 'rec-km-mobile';
+                kmMobile.textContent = `${formatNum(r.mileage)} km`;
+
+                const dateMobile = document.createElement('span');
+                dateMobile.className = 'rec-date-mobile';
+                dateMobile.textContent = r.date || '';
+
+                statsMobile.appendChild(kmMobile);
+                statsMobile.appendChild(dateMobile);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'del-btn';
+                delBtn.title = '刪除';
+                delBtn.setAttribute('aria-label', `刪除 ${r.item || ''}`);
+                delBtn.textContent = '×';
+                delBtn.onclick = () => deleteRecord(r.idx);
+
+                rightMobile.appendChild(statsMobile);
+                rightMobile.appendChild(delBtn);
+
+                row.appendChild(dateEl);
+                row.appendChild(leftMobile);
+                row.appendChild(kmEl);
+                row.appendChild(noteEl);
+                row.appendChild(rightMobile);
+                listEl.appendChild(row);
+            });
+        }
+
+        async function addRecord() {
+            if (isBusy) return;
+            const date = document.getElementById('recDate').value;
+            const mileageRaw = document.getElementById('recMileage').value.trim();
+            const mileage = Math.round(Number(mileageRaw));
+            const selected = document.getElementById('recItem').value;
+            const item = selected === CUSTOM_VALUE
+                ? document.getElementById('recCustomItem').value.trim()
+                : selected;
+            const note = document.getElementById('recNote').value.trim();
+
+            if (!date || mileageRaw === '' || isNaN(mileage) || mileage < 0 || !item) {
+                showToast('請填寫日期、里程與項目');
+                return;
+            }
+
+            const newRecord = {
+                id: Date.now(),
+                date,
+                mileage,
+                item,
+                note
+            };
+
+            const nextMileage = Math.max(Number(appData.currentMileage) || 0, mileage);
+            const updated = {
+                currentMileage: nextMileage,
+                records: [...appData.records, newRecord]
+            };
+
+            const ok = await pushData(updated, `Add care: ${item} (${mileage} km)`);
+            if (ok) {
+                document.getElementById('recMileage').value = '';
+                document.getElementById('recNote').value = '';
+                if (selected === CUSTOM_VALUE) {
+                    document.getElementById('recCustomItem').value = '';
+                }
+            }
+        }
+
+        function deleteRecord(idx) {
+            if (isBusy) return;
+            const target = appData.records[idx];
+            if (!target || !confirm(`刪除「${target.item} (${formatNum(target.mileage)} km)」？`)) return;
+            const updated = {
+                ...appData,
+                records: appData.records.filter((_, i) => i !== idx)
+            };
+            pushData(updated, `Delete care: ${target.item}`);
+        }
+
+        document.getElementById('odoInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveOdo();
+            } else if (e.key === 'Escape') {
+                closeOdoEdit();
+            }
+        });
+
+        document.getElementById('recNote').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addRecord();
+            }
+        });
+
+        document.getElementById('recCustomItem').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addRecord();
+            }
+        });
+
+        document.getElementById('ghToken').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveAuthAndLoad();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initForm();
+            const cfg = getConfig();
+            document.getElementById('ghOwner').value = cfg.owner;
+            document.getElementById('ghRepo').value = cfg.repo;
+            document.getElementById('ghToken').value = cfg.token;
+            fetchData();
+        });
+    </script>
+</body>
+</html>
