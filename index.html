@@ -645,6 +645,24 @@
                 white-space: nowrap;
             }
         }
+
+        .readonly .write-only,
+        .readonly .del-btn {
+            display: none !important;
+        }
+        body.readonly .odo-trigger {
+            pointer-events: none;
+            cursor: default;
+        }
+        @media (min-width: 641px) {
+            body.readonly .list-head,
+            body.readonly .rec-row {
+                grid-template-columns: 106px 176px 112px 1fr;
+            }
+            body.readonly .list-head span:last-child {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -697,7 +715,7 @@
                         <span id="odoDisplay" class="odo-val">0</span>
                         <span class="odo-unit">km</span>
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="openOdoEdit()">更新</button>
+                    <button type="button" class="btn btn-ghost btn-sm write-only" onclick="openOdoEdit()">更新</button>
                 </div>
                 <div id="odoEdit" class="odo-edit">
                     <input type="number" id="odoInput" min="0" step="1" inputmode="numeric" placeholder="目前總里程 km" aria-label="目前總里程">
@@ -708,7 +726,7 @@
 
             <section id="partsGrid" class="parts-grid"></section>
 
-            <section class="card">
+            <section class="card write-only">
                 <div class="rec-form">
                     <input type="date" id="recDate" aria-label="日期">
                     <input type="number" id="recMileage" min="0" step="1" inputmode="numeric" placeholder="里程 km" aria-label="里程">
@@ -764,7 +782,14 @@
         };
         let currentFileSha = null;
         let isBusy = false;
+        let isReadOnly = false;
         let toastTimer = null;
+
+        function setReadOnly(flag) {
+            isReadOnly = flag;
+            document.body.classList.toggle('readonly', flag);
+            if (flag) closeOdoEdit();
+        }
 
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
@@ -851,11 +876,9 @@
             if (!confirm('確定登出？')) return;
             localStorage.removeItem('gh_token');
             document.getElementById('ghToken').value = '';
-            appData = { currentMileage: 0, records: [] };
             currentFileSha = null;
-            document.getElementById('mainWorkspace').style.display = 'none';
-            document.getElementById('authPanel').style.display = 'block';
-            setStatus('已登出', 'warn');
+            document.getElementById('authPanel').style.display = 'none';
+            fetchData();
         }
 
         function initForm() {
@@ -889,6 +912,7 @@
         }
 
         function openOdoEdit() {
+            if (isReadOnly) return;
             document.getElementById('odoView').style.display = 'none';
             const edit = document.getElementById('odoEdit');
             edit.classList.add('open');
@@ -904,7 +928,7 @@
         }
 
         async function saveOdo() {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const raw = document.getElementById('odoInput').value.trim();
             const val = Number(raw);
             if (raw === '' || isNaN(val) || val < 0) {
@@ -922,12 +946,44 @@
             const workspace = document.getElementById('mainWorkspace');
 
             if (!cfg.token) {
-                workspace.style.display = 'none';
-                document.getElementById('authPanel').style.display = 'block';
-                setStatus('未連線', 'warn');
+                setReadOnly(true);
+                setBusy(true);
+                setStatus('讀取中', 'sync');
+                const rawUrl = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/${FILE_PATH}?t=${Date.now()}`;
+                try {
+                    const res = await fetch(rawUrl);
+                    if (res.status === 404) {
+                        appData = { currentMileage: 0, records: [] };
+                        currentFileSha = null;
+                        workspace.style.display = 'block';
+                        syncUI();
+                        setStatus('唯讀', 'muted');
+                        return;
+                    }
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const parsed = await res.json();
+                    currentFileSha = null;
+                    appData = {
+                        currentMileage: Number(parsed.currentMileage) || 0,
+                        records: Array.isArray(parsed.records) ? parsed.records : []
+                    };
+                    workspace.style.display = 'block';
+                    syncUI();
+                    setStatus('唯讀', 'muted');
+                } catch (err) {
+                    console.error(err);
+                    workspace.style.display = 'none';
+                    setStatus('失敗', 'err');
+                    showToast(`讀取失敗：${err.message}`);
+                } finally {
+                    setBusy(false);
+                }
                 return;
             }
 
+            setReadOnly(false);
             setBusy(true);
             setStatus('同步中', 'sync');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
@@ -976,7 +1032,7 @@
         }
 
         async function pushData(newData, actionMsg) {
-            if (isBusy) return false;
+            if (isBusy || isReadOnly) return false;
             const cfg = getConfig();
             if (!cfg.token) {
                 showToast('請先連線');
@@ -1250,7 +1306,7 @@
         }
 
         async function addRecord() {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const date = document.getElementById('recDate').value;
             const mileageRaw = document.getElementById('recMileage').value.trim();
             const mileage = Math.round(Number(mileageRaw));
@@ -1290,7 +1346,7 @@
         }
 
         function deleteRecord(idx) {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const target = appData.records[idx];
             if (!target || !confirm(`刪除「${target.item} (${formatNum(target.mileage)} km)」？`)) return;
             const updated = {
